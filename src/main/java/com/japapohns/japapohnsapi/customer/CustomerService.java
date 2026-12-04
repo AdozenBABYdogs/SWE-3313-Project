@@ -28,6 +28,7 @@ public class CustomerService {
         customer.setSubdivision(request.subdivision());
         customer.setNearestIntersection(request.nearestIntersection());
         customer.setCardType(request.cardType());
+        customer.setDeliveryNotes(request.deliveryNotes());
 
         customerRepository.save(customer);
 
@@ -38,7 +39,8 @@ public class CustomerService {
                 customer.getAddress(),
                 customer.getSubdivision(),
                 customer.getNearestIntersection(),
-                customer.getCardType());
+                customer.getCardType(),
+                customer.getDeliveryNotes());
     }
 
     public CustomerResponse updateCustomer(String phoneNumber, CustomerRequest request){
@@ -56,6 +58,7 @@ public class CustomerService {
         customer.setSubdivision(request.subdivision());
         customer.setNearestIntersection(request.nearestIntersection());
         customer.setCardType(request.cardType());
+        customer.setDeliveryNotes(request.deliveryNotes());
 
         customerRepository.save(customer);
 
@@ -66,7 +69,8 @@ public class CustomerService {
                 customer.getAddress(),
                 customer.getSubdivision(),
                 customer.getNearestIntersection(),
-                customer.getCardType());
+                customer.getCardType(),
+                customer.getDeliveryNotes());
     }
 
     public void deleteCustomer(String phoneNumber){
@@ -89,7 +93,8 @@ public class CustomerService {
                 customer.getAddress(),
                 customer.getSubdivision(),
                 customer.getNearestIntersection(),
-                customer.getCardType());
+                customer.getCardType(),
+                customer.getDeliveryNotes());
     }
 
     public List<CustomerResponse> getCustomersByLastName(String lastName){
@@ -102,7 +107,8 @@ public class CustomerService {
                 customer.getAddress(),
                 customer.getSubdivision(),
                 customer.getNearestIntersection(),
-                customer.getCardType()
+                customer.getCardType(),
+                customer.getDeliveryNotes()
         )).toList();
     }
 

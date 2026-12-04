@@ -1,4 +1,6 @@
 package com.japapohns.japapohnsapi.order;
 
-public record CreateOrderRequest(long menuItemId, long quantity) {
+import java.util.List;
+
+public record CreateOrderRequest(String phoneNumber, String orderType, List<OrderItemRequest> items) {
 }

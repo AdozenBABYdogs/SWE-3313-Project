@@ -26,6 +26,7 @@ public class CustomerEntity {
     private String subdivision;
     private String nearestIntersection;
     private String cardType;
+    private String deliveryNotes;
 
     public CustomerEntity() {}
 

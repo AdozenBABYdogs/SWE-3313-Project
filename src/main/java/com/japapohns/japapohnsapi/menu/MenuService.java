@@ -12,9 +12,9 @@ public class MenuService {
     private final List<MenuItemResponse> menuItems = new ArrayList<>();
 
     public MenuService(){
-        menuItems.add(new MenuItemResponse(1L, "Cheese Pizza", new BigDecimal("10.99")));
-        menuItems.add(new MenuItemResponse(2L, "Pepperoni Pizza", new BigDecimal("12.99")));
-        menuItems.add(new MenuItemResponse(3L, "Soda", new BigDecimal("2.49")));
+        menuItems.add(new MenuItemResponse(1L, "Cheese Pizza", "PIZZA", new BigDecimal("10.99")));
+        menuItems.add(new MenuItemResponse(2L, "Pepperoni Pizza", "PIZZA", new BigDecimal("12.99")));
+        menuItems.add(new MenuItemResponse(3L, "Soda", "BEVERAGE", new BigDecimal("2.49")));
     }
 
     public List<MenuItemResponse> getAllMenuItems(){
