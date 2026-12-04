@@ -7,10 +7,10 @@ import lombok.Setter;
 @Setter
 @Getter
 @Entity
-@Table(name = "customers")
+@Table(name = "CUSTOMER")
 public class CustomerEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "customerID")
     private Long id;
 
     @Column(nullable = false)
@@ -23,9 +23,16 @@ public class CustomerEntity {
     private String phoneNumber;
 
     private String address;
+
+    @Column(name = "subDivision")
     private String subdivision;
+
+    @Column(name = "nearIntersec")
     private String nearestIntersection;
+
     private String cardType;
+
+    @Transient
     private String deliveryNotes;
 
     public CustomerEntity() {}

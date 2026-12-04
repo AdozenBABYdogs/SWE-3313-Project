@@ -21,6 +21,15 @@ public class CustomerService {
 
         CustomerEntity customer = new CustomerEntity();
 
+        long customerId = 1;
+
+        for (CustomerEntity existingCustomer : customerRepository.findAll()) {
+            if (existingCustomer.getId() >= customerId) {
+                customerId = existingCustomer.getId() + 1;
+            }
+        }
+
+        customer.setId(customerId);
         customer.setFirstName(request.firstName());
         customer.setLastName(request.lastName());
         customer.setPhoneNumber(request.phoneNumber());

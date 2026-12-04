@@ -2,6 +2,8 @@ package com.japapohns.japapohnsapi.menu;
 
 import org.springframework.stereotype.Service;
 
+import javax.swing.text.html.Option;
+import java.awt.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,20 +11,38 @@ import java.util.Optional;
 
 @Service
 public class MenuService {
-    private final List<MenuItemResponse> menuItems = new ArrayList<>();
+    private final MenuItemRepository menuItemRepository;
 
-    public MenuService(){
-        menuItems.add(new MenuItemResponse(1L, "Cheese Pizza", "PIZZA", new BigDecimal("10.99")));
-        menuItems.add(new MenuItemResponse(2L, "Pepperoni Pizza", "PIZZA", new BigDecimal("12.99")));
-        menuItems.add(new MenuItemResponse(3L, "Soda", "BEVERAGE", new BigDecimal("2.49")));
+    public MenuService(MenuItemRepository menuItemRepository){
+        this.menuItemRepository = menuItemRepository;
     }
 
     public List<MenuItemResponse> getAllMenuItems(){
-        return menuItems;
+        List<MenuItemResponse> menu = new ArrayList<>();
+
+        for (MenuItemEntity item : menuItemRepository.findAll()){
+            menu.add(toResponse(item));
+        }
+
+        return menu;
     }
 
     public Optional<MenuItemResponse> getMenuItemById(long id){
-        return menuItems.stream().filter(menuItem -> menuItem.id().equals(id)).findFirst();
+        Optional<MenuItemEntity> item = menuItemRepository.findById(id);
+
+        if (item.isEmpty()){
+            return Optional.empty();
+        }
+
+        return Optional.of(toResponse(item.get()));
+    }
+
+    private MenuItemResponse toResponse(MenuItemEntity item){
+        return new MenuItemResponse(
+                item.getId(),
+                item.getName(),
+                item.getCategory(),
+                BigDecimal.valueOf(item.getPrice(), 2));
     }
 
 }

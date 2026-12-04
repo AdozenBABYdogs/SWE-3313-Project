@@ -28,6 +28,7 @@ public class OrderController {
         OrderEntity savedOrder = orderService.saveOrder(request);
 
         OrderResponse response = new OrderResponse(
+                savedOrder.getId(),
                 request.phoneNumber(),
                 request.orderType(),
                 request.items(),
