@@ -77,6 +77,7 @@ public class CustomerService {
         customerRepository.save(customer);
 
         return new CustomerResponse(
+                customer.getId(),
                 customer.getFirstName(),
                 customer.getLastName(),
                 customer.getPhoneNumber(),
@@ -116,6 +117,7 @@ public class CustomerService {
         customerRepository.save(customer);
 
         return new CustomerResponse(
+                customer.getId(),
                 customer.getFirstName(),
                 customer.getLastName(),
                 customer.getPhoneNumber(),
@@ -151,6 +153,7 @@ public class CustomerService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
 
         return new CustomerResponse(
+                customer.getId(),
                 customer.getFirstName(),
                 customer.getLastName(),
                 customer.getPhoneNumber(),
@@ -171,6 +174,7 @@ public class CustomerService {
         List<CustomerEntity> customers = customerRepository.findByLastNameIgnoreCase(lastName);
 
         return customers.stream().map(customer -> new CustomerResponse(
+                customer.getId(),
                 customer.getFirstName(),
                 customer.getLastName(),
                 customer.getPhoneNumber(),

@@ -3,7 +3,8 @@ package com.japapohns.japapohnsapi.customer;
 /**
  * Hold customer information returned to user.
  */
-public record CustomerResponse(String firstName,
+public record CustomerResponse(Long id,
+                               String firstName,
                                String lastName,
                                String phoneNumber,
                                String address,
