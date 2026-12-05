@@ -13,15 +13,16 @@ public class CustomerEntity {
     @Column(name = "customerID")
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name = "firstName", nullable = false)
     private String firstName;
 
-    @Column(nullable = false)
+    @Column(name = "lastName", nullable = false)
     private String lastName;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "phoneNumber", nullable = false, unique = true)
     private String phoneNumber;
 
+    @Column(name = "address")
     private String address;
 
     @Column(name = "subDivision")
@@ -30,6 +31,7 @@ public class CustomerEntity {
     @Column(name = "nearIntersec")
     private String nearestIntersection;
 
+    @Column(name = "cardType")
     private String cardType;
 
     @Transient

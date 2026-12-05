@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 
 @Getter
 @Setter
@@ -21,14 +22,22 @@ public class OrderItemEntity {
     @Column(name = "itemPrice")
     private Integer itemPrice;
 
+    @Column(name = "toppings")
     private String toppings;
+
+    @Column(name = "quantity")
     private Integer quantity;
 
     @Column(name = "squceType")
     private String sauceType;
 
+    @Column(name = "size")
     private String size;
 
     @Column(name = "fk_orderID")
     private Integer orderId;
+
+    public OrderItemEntity() {
+        
+    }
 }

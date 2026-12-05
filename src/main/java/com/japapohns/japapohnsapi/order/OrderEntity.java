@@ -20,6 +20,7 @@ public class OrderEntity {
     @Column(name = "totalAmount")
     private Integer totalAmount;
 
+    @Column(name = "status")
     private String status;
 
     @Column(name = "pickupTime")
