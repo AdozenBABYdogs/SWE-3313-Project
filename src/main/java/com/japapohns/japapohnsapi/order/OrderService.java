@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -114,6 +114,30 @@ public class OrderService {
         order.setOrderType(request.orderType().toUpperCase());
         order.setStatus("PLACED");
         order.setTotalAmount(total.movePointRight(2).intValue());
+
+        StringBuilder itemNames = new StringBuilder();
+        for (OrderItemRequest item : request.items()){
+            MenuItemResponse menuItem = menuService.getMenuItemById(item.menuItemId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Menu item not found"));
+
+            itemNames.append(item.quantity()).append(" x ");
+
+            if (item.size() != null){
+                itemNames.append(item.size()).append(" ");
+            }
+
+            itemNames.append(menuItem.name());
+
+            if (item.toppings() != null && !item.toppings().isEmpty()){
+                for (String topping:  item.toppings()) {
+                    itemNames.append("\n      ").append(topping);
+                }
+            }
+
+            itemNames.append("\n");
+        }
+
+        order.setItems(itemNames.toString());
         orderRepository.save(order);
 
         int itemId = 1;
@@ -188,5 +212,21 @@ public class OrderService {
 
         order.setStatus(status.toUpperCase());
         return orderRepository.save(order);
+    }
+
+    public List<OrderEntity> getCustomerOrders(Integer customerId){
+        if (!customerRepository.existsById(customerId.longValue())){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found");
+
+        }
+
+        List<OrderEntity> customerOrders = new ArrayList<>();
+        for (OrderEntity order : orderRepository.findAll()){
+            if (customerId.equals(order.getCustomerId())){
+                customerOrders.add(order);
+            }
+        }
+
+        return customerOrders;
     }
 }

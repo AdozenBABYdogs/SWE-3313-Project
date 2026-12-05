@@ -77,4 +77,9 @@ public class OrderController {
 
         return filteredOrders;
     }
+
+    @GetMapping("/customer/{customerId}")
+    public List<OrderEntity> getCustomerOrders(@PathVariable Integer customerId){
+        return orderService.getCustomerOrders(customerId);
+    }
 }
