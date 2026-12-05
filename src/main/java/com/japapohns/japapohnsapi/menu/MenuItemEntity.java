@@ -7,6 +7,8 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @Entity
@@ -17,8 +19,9 @@ public class MenuItemEntity {
 
     private String name;
     private String category;
-    private Integer price;
-    // private BigDecimal price;
+
+    @Column(name = "price", precision = 10, scale = 2)
+    private BigDecimal price;
 
     public MenuItemEntity(){}
 }

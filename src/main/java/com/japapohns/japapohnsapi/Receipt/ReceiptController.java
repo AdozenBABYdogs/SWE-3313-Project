@@ -10,6 +10,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import com.japapohns.japapohnsapi.order.OrderItemEntity;
+import com.japapohns.japapohnsapi.order.OrderItemRepository;
+
+import java.util.Comparator;
+import java.util.List;
 
 import javax.print.PrintService;
 import javax.print.PrintServiceLookup;
@@ -23,15 +28,18 @@ import java.util.Arrays;
 @RequestMapping("/api/receipts")
 public class ReceiptController {
     private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
     private final CustomerRepository customerRepository;
     private final PaymentService paymentService;
     private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy hh:mm a");
 
     public ReceiptController(
             OrderRepository orderRepository,
+            OrderItemRepository orderItemRepository,
             CustomerRepository customerRepository,
             PaymentService paymentService){
         this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
         this.customerRepository = customerRepository;
         this.paymentService = paymentService;
     }
@@ -61,9 +69,34 @@ public class ReceiptController {
         }
 
         receipt.append("------------------------------\n");
-        receipt.append(order.getItems());
+
+        List<OrderItemEntity> orderItems = orderItemRepository.findByOrderId(orderId);
+        orderItems.sort(Comparator.comparingInt(OrderItemEntity::getId));
+
+        int itemIndex = 0;
+
+        for (String line : order.getItems().split("\\R")){
+            if (line.isBlank()) continue;
+
+            receipt.append(line).append("\n");
+
+            if (line.matches("^\\d+ x .+") && itemIndex < orderItems.size()) {
+
+                OrderItemEntity item = orderItems.get(itemIndex++);
+
+                BigDecimal lineTotal = item.getItemPrice()
+                        .multiply(BigDecimal.valueOf(item.getQuantity()));
+
+                receipt.append("    @ $")
+                        .append(item.getItemPrice())
+                        .append("    $")
+                        .append(lineTotal)
+                        .append("\n");
+            }
+        }
+
         receipt.append("------------------------------\n");
-        receipt.append("TOTAL: $").append(BigDecimal.valueOf(order.getTotalAmount(), 2)).append("\n"); // order.getTotalAmount()
+        receipt.append("TOTAL: $").append(order.getTotalAmount()).append("\n");
         receipt.append("Payment: ").append(payment.getPaymentMethod().split("_ORDER_")[0]);
 
         if (payment.getPaymentMethod().trim().endsWith("_REFUNDED")){
@@ -73,6 +106,13 @@ public class ReceiptController {
         receipt.append("\n");
         receipt.append("Paid: ").append(payment.getPaymentDate().format(formatter)).append("\n");
         receipt.append("------------------------------\n");
+
+        if (payment.getPaymentMethod().startsWith("CARD_ORDER_")) {
+            receipt.append("\n");
+            receipt.append("Signature: ___________________\n");
+            receipt.append("\n");
+        }
+
         receipt.append("Thank you for your order!\n");
 
         return receipt.toString();

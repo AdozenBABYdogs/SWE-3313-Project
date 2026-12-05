@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,6 +45,11 @@ public class OrderService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Order type must be PICKUP or DELIVERY");
         }
 
+        if (request.readyInMinutes() != null && request.readyInMinutes() < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Pickup duration cannot be negative");
+        }
+
         BigDecimal total = BigDecimal.ZERO;
 
         for (OrderItemRequest item : request.items()) {
@@ -72,15 +78,69 @@ public class OrderService {
                     }
                     case "MEDIUM" -> price = price.add(new BigDecimal("2.00"));
                     case "LARGE" -> price = price.add(new BigDecimal("4.00"));
+                    case "XL", "EXTRA LARGE" -> price = price.add(new BigDecimal("6.00"));
                     default -> throw new ResponseStatusException(
                             HttpStatus.BAD_REQUEST, "Invalid pizza size");
                 }
 
+                List<String> validCrusts = List.of(
+                        "THIN", "REGULAR", "PAN", "THICK", "NY"
+                );
+
+                if (item.crustType() == null ||
+                        !validCrusts.contains(item.crustType().toUpperCase())) {
+
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST, "Invalid crust type");
+                }
+
+                List<String> validSauces = List.of(
+                        "MARINARA", "ALFREDO", "BBQ"
+                );
+
+                if (item.sauceType() == null ||
+                        !validSauces.contains(item.sauceType().toUpperCase())) {
+
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST, "Invalid sauce type");
+                }
+
+                List<String> validToppings = List.of(
+                        "CHEESE", "ONION", "PINEAPPLE",
+                        "JALAPEÑO", "JALAPENO", "OLIVES", "MUSHROOM",
+                        "PEPPERONI", "CHICKEN", "ITALIAN SAUSAGE",
+                        "SAUSAGE", "BACON", "BEEF", "PEPPER"
+                );
+
                 if (item.toppings() != null) {
-                    price = price.add(
-                            new BigDecimal("1.00")
-                                    .multiply(BigDecimal.valueOf(item.toppings().size()))
-                    );
+                    for (String topping : item.toppings()) {
+
+                        if (topping == null ||
+                                !validToppings.contains(topping.toUpperCase())) {
+
+                            throw new ResponseStatusException(
+                                    HttpStatus.BAD_REQUEST, "Invalid topping");
+                        }
+
+                        price = price.add(new BigDecimal("1.00"));
+                    }
+                }
+            }
+
+            if ("BEVERAGE".equalsIgnoreCase(menuItem.category())) {
+
+                if (item.size() == null) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST, "Beverage size is required");
+                }
+
+                switch (item.size().toUpperCase()) {
+                    case "SMALL" -> {
+                    }
+                    case "MEDIUM" -> price = price.add(new BigDecimal("0.50"));
+                    case "BIG" -> price = price.add(new BigDecimal("1.00"));
+                    default -> throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST, "Invalid beverage size");
                 }
             }
 
@@ -113,8 +173,10 @@ public class OrderService {
         order.setCustomerId(customer.getId().intValue());
         order.setOrderType(request.orderType().toUpperCase());
         order.setStatus("PLACED");
-        order.setTotalAmount(total.movePointRight(2).intValue());
-        // order.setTotalAmount(total);
+
+        int minutes = request.readyInMinutes() == null || request.readyInMinutes() == 0 ? 15 : request.readyInMinutes();
+        order.setPickupTime(LocalDateTime.now().plusMinutes(minutes));
+        order.setTotalAmount(total);
 
         StringBuilder itemNames = new StringBuilder();
         for (OrderItemRequest item : request.items()){
@@ -130,7 +192,7 @@ public class OrderService {
             itemNames.append(menuItem.name());
 
             if (item.toppings() != null && !item.toppings().isEmpty()){
-                for (String topping:  item.toppings()) {
+                for (String topping: item.toppings()) {
                     itemNames.append("\n      ").append(topping);
                 }
             }
@@ -175,11 +237,10 @@ public class OrderService {
             CreateOrderRequest singleItemOrder = new CreateOrderRequest(
                     request.phoneNumber(),
                     request.orderType(),
-                    java.util.List.of(singleItem));
+                    java.util.List.of(singleItem), 0);
 
             BigDecimal itemPrice = calculateTotal(singleItemOrder);
-            orderItem.setItemPrice(itemPrice.movePointRight(2).intValue());
-            // order.setTotalAmount(total);
+            orderItem.setItemPrice(itemPrice);
             orderItemRepository.save(orderItem);
         }
 

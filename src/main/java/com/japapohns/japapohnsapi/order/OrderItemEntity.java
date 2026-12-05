@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @Entity
@@ -19,9 +21,8 @@ public class OrderItemEntity {
     @Column(name = "crustType")
     private String crustType;
 
-    @Column(name = "itemPrice")
-    private Integer itemPrice;
-    // private BigDecimal itemPrice;
+    @Column(name = "itemPrice", precision = 10, scale = 2)
+    private BigDecimal itemPrice;
 
     @Column(name = "toppings")
     private String toppings;
@@ -29,7 +30,7 @@ public class OrderItemEntity {
     @Column(name = "quantity")
     private Integer quantity;
 
-    @Column(name = "squceType")
+    @Column(name = "sauceType")
     private String sauceType;
 
     @Column(name = "size")

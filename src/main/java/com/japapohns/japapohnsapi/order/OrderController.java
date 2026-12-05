@@ -22,6 +22,13 @@ public class OrderController {
         this.authService = authService;
     }
 
+    @PostMapping("/calculate")
+    public ResponseEntity<BigDecimal> calculateOrderTotal(
+            @RequestBody CreateOrderRequest request) {
+
+        return ResponseEntity.ok(orderService.calculateTotal(request));
+    }
+
     @PostMapping
     public ResponseEntity<OrderResponse> createOrder(
             @RequestBody CreateOrderRequest request) {
@@ -33,8 +40,8 @@ public class OrderController {
                 request.phoneNumber(),
                 request.orderType(),
                 request.items(),
-                BigDecimal.valueOf(savedOrder.getTotalAmount(), 2)
-                // savedOrder.getTotalAmount()
+                savedOrder.getTotalAmount(),
+                savedOrder.getPickupTime()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

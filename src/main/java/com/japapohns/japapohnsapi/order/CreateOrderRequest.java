@@ -2,5 +2,8 @@ package com.japapohns.japapohnsapi.order;
 
 import java.util.List;
 
-public record CreateOrderRequest(String phoneNumber, String orderType, List<OrderItemRequest> items) {
+public record CreateOrderRequest(String phoneNumber,
+                                 String orderType,
+                                 List<OrderItemRequest> items,
+                                 Integer readyInMinutes) {
 }

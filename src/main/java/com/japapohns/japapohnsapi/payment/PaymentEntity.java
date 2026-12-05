@@ -8,6 +8,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Getter
@@ -22,9 +23,8 @@ public class PaymentEntity {
     @Column(name = "paymentMethod")
     private String paymentMethod;
 
-    @Column(name = "amount")
-    private Integer amount;
-    // private BigDecimal amount;
+    @Column(name = "amount", precision = 10, scale = 2)
+    private BigDecimal amount;
 
     @Column(name = "paymentDate")
     private LocalDateTime paymentDate;

@@ -11,21 +11,31 @@ import java.util.UUID;
 @Service
 public class AuthService {
 
+    private final EmployeeRepository employeeRepository;
     private final Map<String, String> sessions = new HashMap<>();
+
+    public AuthService(EmployeeRepository employeeRepository) {
+        this.employeeRepository = employeeRepository;
+    }
 
     public Map<String, String> login(String username, String password) {
 
+        EmployeeEntity employee = employeeRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "Invalid username or password"));
+
+        if (!employee.getPassword().equals(password)) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Invalid username or password");
+        }
+
         String role;
 
-        if ("employee".equals(username) && "pizza123".equals(password)) {
-            role = "EMPLOYEE";
-        }
-        else if ("manager".equals(username) && "manager123".equals(password)) {
+        if (employee.isManager()) {
             role = "MANAGER";
         }
         else {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED, "Invalid username or password");
+            role = "EMPLOYEE";
         }
 
         String token = UUID.randomUUID().toString();
