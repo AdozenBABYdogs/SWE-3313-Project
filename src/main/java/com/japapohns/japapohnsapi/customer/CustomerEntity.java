@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Store customer information in database.
+ */
 @Setter
 @Getter
 @Entity
@@ -37,6 +40,9 @@ public class CustomerEntity {
     @Transient
     private String deliveryNotes;
 
+    /**
+     * Default customer constructor.
+     */
     public CustomerEntity() {}
 
 }

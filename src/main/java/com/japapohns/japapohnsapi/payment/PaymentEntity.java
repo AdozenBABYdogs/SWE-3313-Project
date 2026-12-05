@@ -11,6 +11,9 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Store payment information in database.
+ */
 @Getter
 @Setter
 @Entity
@@ -32,6 +35,9 @@ public class PaymentEntity {
     @Column(name = "fk_paymentID")
     private Integer customerId;
 
+    /**
+     * Default payment constructor.
+     */
     public PaymentEntity() {
     }
 }

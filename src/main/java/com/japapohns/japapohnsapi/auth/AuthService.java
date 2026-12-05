@@ -8,16 +8,31 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * Handle login and user permissions.
+ */
 @Service
 public class AuthService {
 
     private final EmployeeRepository employeeRepository;
     private final Map<String, String> sessions = new HashMap<>();
 
+    /**
+     * Initialize employee repository.
+     *
+     * @param employeeRepository employee records
+     */
     public AuthService(EmployeeRepository employeeRepository) {
         this.employeeRepository = employeeRepository;
     }
 
+    /**
+     * Check login information and create session.
+     *
+     * @param username employee username
+     * @param password employee password
+     * @return session token and role
+     */
     public Map<String, String> login(String username, String password) {
 
         EmployeeEntity employee = employeeRepository.findByUsername(username)
@@ -45,6 +60,11 @@ public class AuthService {
         return Map.of("token", token, "role", role);
     }
 
+    /**
+     * Check if user is logged in.
+     *
+     * @param token session token
+     */
     public void requireEmployee(String token) {
 
         if (token == null || !sessions.containsKey(token)) {
@@ -53,6 +73,11 @@ public class AuthService {
         }
     }
 
+    /**
+     * Check if user has manager access.
+     *
+     * @param token session token
+     */
     public void requireManager(String token) {
 
         requireEmployee(token);

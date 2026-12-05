@@ -10,10 +10,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Handle order pricing, creation, searches and status updates.
+ */
 @Service
 public class OrderService {
     private final MenuService menuService;
@@ -21,6 +25,14 @@ public class OrderService {
     private final OrderItemRepository orderItemRepository;
     private final CustomerRepository customerRepository;
 
+    /**
+     * Initialize services and repositories needed for orders.
+     *
+     * @param menuService menu service
+     * @param orderRepository order records
+     * @param customerRepository customer records
+     * @param orderItemRepository order item records
+     */
     public OrderService(MenuService menuService, OrderRepository orderRepository, CustomerRepository customerRepository, OrderItemRepository orderItemRepository){
 
         this.menuService = menuService;
@@ -29,7 +41,13 @@ public class OrderService {
         this.customerRepository = customerRepository;
     }
 
-    public BigDecimal calculateTotal(CreateOrderRequest request){
+    /**
+     * Calculate subtotal with customizations and quantities.
+     *
+     * @param request order information
+     * @return order subtotal
+     */
+    private BigDecimal calculateSubtotal(CreateOrderRequest request){
         if (request.items() == null || request.items().isEmpty()){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Order must contain items");
         }
@@ -53,6 +71,16 @@ public class OrderService {
         BigDecimal total = BigDecimal.ZERO;
 
         for (OrderItemRequest item : request.items()) {
+
+            if (item == null){
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Order item information is required");
+            }
+
+            if (item.menuItemId() == null){
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Menu item ID is required");
+            }
 
             if (item.quantity() <= 0) {
                 throw new ResponseStatusException(
@@ -152,13 +180,55 @@ public class OrderService {
         return total;
     }
 
+    /**
+     * Calculate order total with tax and delivery fee.
+     *
+     * @param request order information
+     * @return subtotal, delivery fee, tax and total
+     */
+    public OrderCalculationResponse calculateTotal(CreateOrderRequest request){
+
+        BigDecimal subtotal = calculateSubtotal(request);
+
+        BigDecimal deliveryFee = new BigDecimal("0.00");
+
+        if ("DELIVERY".equalsIgnoreCase(request.orderType())){
+            deliveryFee = new BigDecimal("3.00");
+        }
+
+        BigDecimal tax = subtotal.multiply(new BigDecimal("0.07"))
+                .setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal total = subtotal.add(deliveryFee).add(tax);
+
+        return new OrderCalculationResponse(
+                subtotal,
+                deliveryFee,
+                tax,
+                total
+        );
+    }
+
+    /**
+     * Save order and individual items with prices and pickup time.
+     *
+     * @param request order information
+     * @return saved order
+     */
     @Transactional
     public OrderEntity saveOrder(CreateOrderRequest request){
+
+        BigDecimal total = calculateTotal(request).total();
 
         CustomerEntity customer = customerRepository.findByPhoneNumber(request.phoneNumber())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
 
-        BigDecimal total = calculateTotal(request);
+        if ("DELIVERY".equalsIgnoreCase(request.orderType())){
+            if (customer.getAddress() == null || customer.getAddress().isBlank()){
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Delivery address is required");
+            }
+        }
 
         int orderId = 1;
 
@@ -239,7 +309,7 @@ public class OrderService {
                     request.orderType(),
                     java.util.List.of(singleItem), 0);
 
-            BigDecimal itemPrice = calculateTotal(singleItemOrder);
+            BigDecimal itemPrice = calculateSubtotal(singleItemOrder);
             orderItem.setItemPrice(itemPrice);
             orderItemRepository.save(orderItem);
         }
@@ -247,6 +317,12 @@ public class OrderService {
         return order;
     }
 
+    /**
+     * Find order and its items by order ID.
+     *
+     * @param id order ID
+     * @return order details
+     */
     public OrderDetailsResponse getOrder(Integer id){
         OrderEntity order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
@@ -254,10 +330,22 @@ public class OrderService {
         return new OrderDetailsResponse(order, orderItemRepository.findByOrderId(id));
     }
 
+    /**
+     * Get all orders from database.
+     *
+     * @return list of orders
+     */
     public List<OrderEntity> getAllOrders(){
         return orderRepository.findAll();
     }
 
+    /**
+     * Check if status is valid and update order.
+     *
+     * @param id order ID
+     * @param status new order status
+     * @return updated order
+     */
     public OrderEntity updateOrderStatus(Integer id, String status){
         OrderEntity order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
@@ -277,6 +365,12 @@ public class OrderService {
         return orderRepository.save(order);
     }
 
+    /**
+     * Find all orders belonging to customer.
+     *
+     * @param customerId customer ID
+     * @return list of customer orders
+     */
     public List<OrderEntity> getCustomerOrders(Integer customerId){
         if (!customerRepository.existsById(customerId.longValue())){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found");

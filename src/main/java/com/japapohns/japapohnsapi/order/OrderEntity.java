@@ -7,6 +7,9 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Store order information in database.
+ */
 @Getter
 @Setter
 @Entity
@@ -34,4 +37,3 @@ public class OrderEntity {
     @Column(name = "items")
     private String items;
 }
-

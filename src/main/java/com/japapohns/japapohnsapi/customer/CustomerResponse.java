@@ -1,5 +1,8 @@
 package com.japapohns.japapohnsapi.customer;
 
+/**
+ * Hold customer information returned to user.
+ */
 public record CustomerResponse(String firstName,
                                String lastName,
                                String phoneNumber,

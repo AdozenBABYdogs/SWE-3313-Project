@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Handle customer requests.
+ */
 @RestController
 @RequestMapping("/api/customers")
 public class CustomerController {
@@ -16,6 +19,12 @@ public class CustomerController {
     private final CustomerService customerService;
     private final AuthService authService;
 
+    /**
+     * Initialize customer and authentication services.
+     *
+     * @param customerService customer service
+     * @param authService authentication service
+     */
     public CustomerController(CustomerService customerService,
                               AuthService authService) {
 
@@ -23,6 +32,12 @@ public class CustomerController {
         this.authService = authService;
     }
 
+    /**
+     * Create new customer.
+     *
+     * @param request customer information
+     * @return created customer
+     */
     @PostMapping
     public ResponseEntity<CustomerResponse> createCustomer(
             @RequestBody CustomerRequest request) {
@@ -34,6 +49,12 @@ public class CustomerController {
                 .body(customer);
     }
 
+    /**
+     * Find customer by phone number.
+     *
+     * @param phoneNumber customer phone number
+     * @return customer information
+     */
     @GetMapping("/{phoneNumber}")
     public ResponseEntity<CustomerResponse> getCustomer(
             @PathVariable String phoneNumber) {
@@ -43,6 +64,13 @@ public class CustomerController {
         );
     }
 
+    /**
+     * Update customer information.
+     *
+     * @param phoneNumber customer phone number
+     * @param request updated information
+     * @return updated customer
+     */
     @PutMapping("/{phoneNumber}")
     public ResponseEntity<CustomerResponse> updateCustomer(
             @PathVariable String phoneNumber,
@@ -53,6 +81,13 @@ public class CustomerController {
         );
     }
 
+    /**
+     * Delete customer if user is manager.
+     *
+     * @param phoneNumber customer phone number
+     * @param token manager session token
+     * @return empty response
+     */
     @DeleteMapping("/{phoneNumber}")
     public ResponseEntity<Void> deleteCustomer(
             @PathVariable String phoneNumber,
@@ -65,6 +100,12 @@ public class CustomerController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Search customers by last name.
+     *
+     * @param lastName customer last name
+     * @return list of matching customers
+     */
     @GetMapping("/search")
     public ResponseEntity<List<CustomerResponse>> searchCustomers(
             @RequestParam String lastName) {

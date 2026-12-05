@@ -9,6 +9,9 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
+/**
+ * Store menu item information in database.
+ */
 @Getter
 @Setter
 @Entity
@@ -23,5 +26,8 @@ public class MenuItemEntity {
     @Column(name = "price", precision = 10, scale = 2)
     private BigDecimal price;
 
+    /**
+     * Default menu item constructor.
+     */
     public MenuItemEntity(){}
 }

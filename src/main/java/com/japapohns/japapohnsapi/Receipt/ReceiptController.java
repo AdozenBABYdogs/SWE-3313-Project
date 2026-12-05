@@ -24,6 +24,9 @@ import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 
+/**
+ * Handle receipt generation and printing.
+ */
 @RestController
 @RequestMapping("/api/receipts")
 public class ReceiptController {
@@ -33,6 +36,14 @@ public class ReceiptController {
     private final PaymentService paymentService;
     private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy hh:mm a");
 
+    /**
+     * Initialize repositories and service needed for receipts.
+     *
+     * @param orderRepository order records
+     * @param orderItemRepository order item records
+     * @param customerRepository customer records
+     * @param paymentService payment service
+     */
     public ReceiptController(
             OrderRepository orderRepository,
             OrderItemRepository orderItemRepository,
@@ -44,6 +55,12 @@ public class ReceiptController {
         this.paymentService = paymentService;
     }
 
+    /**
+     * Generate receipt with order, customer and payment information.
+     *
+     * @param orderId order ID
+     * @return receipt as plain text
+     */
     @GetMapping(value = "/{orderId}", produces = MediaType.TEXT_PLAIN_VALUE)
     public String getReceipt(@PathVariable Integer orderId){
         OrderEntity order = orderRepository.findById(orderId)
@@ -73,6 +90,31 @@ public class ReceiptController {
         List<OrderItemEntity> orderItems = orderItemRepository.findByOrderId(orderId);
         orderItems.sort(Comparator.comparingInt(OrderItemEntity::getId));
 
+        BigDecimal subtotal = new BigDecimal("0.00");
+
+        for (OrderItemEntity item : orderItems){
+            subtotal = subtotal.add(item.getItemPrice()
+                    .multiply(BigDecimal.valueOf(item.getQuantity())));
+        }
+
+        BigDecimal deliveryFee = new BigDecimal("0.00");
+
+        if (order.getOrderType().equals("DELIVERY")){
+            deliveryFee = new BigDecimal("3.00");
+        }
+
+        BigDecimal tax = new BigDecimal("0.00");
+
+        // Check for older orders without tax or delivery fee.
+        if (order.getTotalAmount().compareTo(subtotal) == 0){
+            deliveryFee = new BigDecimal("0.00");
+        }
+        else {
+            tax = order.getTotalAmount()
+                    .subtract(subtotal)
+                    .subtract(deliveryFee);
+        }
+
         int itemIndex = 0;
 
         for (String line : order.getItems().split("\\R")){
@@ -96,6 +138,10 @@ public class ReceiptController {
         }
 
         receipt.append("------------------------------\n");
+        receipt.append("Subtotal: $").append(subtotal).append("\n");
+        receipt.append("Delivery Fee: $").append(deliveryFee).append("\n");
+        receipt.append("Tax (7%): $").append(tax).append("\n");
+        receipt.append("------------------------------\n");
         receipt.append("TOTAL: $").append(order.getTotalAmount()).append("\n");
         receipt.append("Payment: ").append(payment.getPaymentMethod().split("_ORDER_")[0]);
 
@@ -118,6 +164,12 @@ public class ReceiptController {
         return receipt.toString();
     }
 
+    /**
+     * Send receipt to default printer.
+     *
+     * @param orderId order ID
+     * @return printing confirmation
+     */
     @PostMapping("/{orderId}/print")
     public String printReceipt(@PathVariable Integer orderId) {
 

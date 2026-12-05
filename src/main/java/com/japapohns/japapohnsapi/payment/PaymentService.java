@@ -9,12 +9,21 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 
+/**
+ * Handle payment processing, searches and refunds.
+ */
 @Service
 public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
 
+    /**
+     * Initialize payment and order repositories.
+     *
+     * @param paymentRepository payment records
+     * @param orderRepository order records
+     */
     public PaymentService(PaymentRepository paymentRepository,
                           OrderRepository orderRepository) {
 
@@ -22,10 +31,23 @@ public class PaymentService {
         this.orderRepository = orderRepository;
     }
 
+    /**
+     * Check payment information and save approved payment.
+     *
+     * @param orderId order ID
+     * @param paymentMethod cash or card
+     * @param approved payment approval status
+     * @return saved payment
+     */
     public PaymentEntity processPayment(
             Integer orderId,
             String paymentMethod,
             boolean approved) {
+
+        if (orderId == null){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Order ID is required");
+        }
 
         OrderEntity order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -81,6 +103,12 @@ public class PaymentService {
         return paymentRepository.save(payment);
     }
 
+    /**
+     * Find payment by ID.
+     *
+     * @param id payment ID
+     * @return payment information
+     */
     public PaymentEntity getPayment(Integer id) {
 
         return paymentRepository.findById(id)
@@ -88,6 +116,12 @@ public class PaymentService {
                         HttpStatus.NOT_FOUND, "Payment not found"));
     }
 
+    /**
+     * Find payment associated with order.
+     *
+     * @param orderId order ID
+     * @return payment information
+     */
     public PaymentEntity getPaymentForOrder(Integer orderId) {
 
         for (PaymentEntity payment : paymentRepository.findAll()) {
@@ -106,6 +140,12 @@ public class PaymentService {
                 HttpStatus.NOT_FOUND, "Payment not found");
     }
 
+    /**
+     * Mark payment as refunded.
+     *
+     * @param orderId order ID
+     * @return updated payment
+     */
     public PaymentEntity refundPayment(Integer orderId) {
 
         PaymentEntity payment = getPaymentForOrder(orderId);

@@ -11,14 +11,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Handle adding, updating, finding and deleting menu items.
+ */
 @Service
 public class MenuService {
     private final MenuItemRepository menuItemRepository;
 
+    /**
+     * Initialize menu item repository.
+     *
+     * @param menuItemRepository menu item records
+     */
     public MenuService(MenuItemRepository menuItemRepository){
         this.menuItemRepository = menuItemRepository;
     }
 
+    /**
+     * Get all menu items from database.
+     *
+     * @return list of menu items
+     */
     public List<MenuItemResponse> getAllMenuItems(){
         List<MenuItemResponse> menu = new ArrayList<>();
 
@@ -29,6 +42,12 @@ public class MenuService {
         return menu;
     }
 
+    /**
+     * Find menu item by ID.
+     *
+     * @param id menu item ID
+     * @return menu item if found
+     */
     public Optional<MenuItemResponse> getMenuItemById(long id){
         Optional<MenuItemEntity> item = menuItemRepository.findById(id);
 
@@ -39,6 +58,12 @@ public class MenuService {
         return Optional.of(toResponse(item.get()));
     }
 
+    /**
+     * Add new menu item to database.
+     *
+     * @param request menu item information
+     * @return added menu item
+     */
     public MenuItemResponse addMenuItem(MenuItemRequest request){
         checkMenuItem(request);
 
@@ -59,6 +84,13 @@ public class MenuService {
         return toResponse(menuItemRepository.save(item));
     }
 
+    /**
+     * Update existing menu item.
+     *
+     * @param id menu item ID
+     * @param request updated information
+     * @return updated menu item
+     */
     public MenuItemResponse updateMenuItem(Long id, MenuItemRequest request){
         checkMenuItem(request);
 
@@ -72,6 +104,11 @@ public class MenuService {
         return toResponse(menuItemRepository.save(item));
     }
 
+    /**
+     * Delete menu item from database.
+     *
+     * @param id menu item ID
+     */
     public void deleteMenuItem(Long id){
         if (!menuItemRepository.existsById(id)){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Menu item not found");
@@ -80,6 +117,12 @@ public class MenuService {
         menuItemRepository.deleteById(id);
     }
 
+    /**
+     * Convert menu item entity to response.
+     *
+     * @param item menu item entity
+     * @return menu item response
+     */
     private MenuItemResponse toResponse(MenuItemEntity item){
         return new MenuItemResponse(
                 item.getId(),
@@ -89,6 +132,11 @@ public class MenuService {
 
     }
 
+    /**
+     * Check if menu item information is valid.
+     *
+     * @param request menu item information
+     */
     private void checkMenuItem(MenuItemRequest request){
         if (request.name() == null || request.name().isBlank()
                 || request.category() == null || request.category().isBlank()

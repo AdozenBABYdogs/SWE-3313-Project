@@ -10,6 +10,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 
 import java.math.BigDecimal;
 
+/**
+ * Store individual order items in database.
+ */
 @Getter
 @Setter
 @Entity
@@ -39,6 +42,9 @@ public class OrderItemEntity {
     @Column(name = "fk_orderID")
     private Integer orderId;
 
+    /**
+     * Default order item constructor.
+     */
     public OrderItemEntity() {
 
     }

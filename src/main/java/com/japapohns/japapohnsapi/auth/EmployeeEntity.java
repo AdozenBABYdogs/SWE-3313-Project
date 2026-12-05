@@ -7,6 +7,9 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Store employee information in database.
+ */
 @Getter
 @Setter
 @Entity
@@ -26,6 +29,9 @@ public class EmployeeEntity {
     @Column(name = "isManager")
     private boolean manager;
 
+    /**
+     * Default employee constructor.
+     */
     public EmployeeEntity() {
     }
 }

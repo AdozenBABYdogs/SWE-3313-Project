@@ -7,8 +7,18 @@ import java.util.List;
 import java.awt.*;
 import java.awt.print.*;
 
-
+/**
+ * Handle printing of receipt text.
+ */
 public class ReceiptPrinter {
+
+    /**
+     * Set up print job and print each line of receipt.
+     *
+     * @param printer selected printer
+     * @param lines receipt text
+     * @throws PrinterException if printing fails
+     */
     public static void printText(PrintService printer, List<String> lines) throws PrinterException {
         PrinterJob job = PrinterJob.getPrinterJob();
         job.setPrintService(printer);

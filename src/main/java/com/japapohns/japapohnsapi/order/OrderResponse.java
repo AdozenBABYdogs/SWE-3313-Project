@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Hold order information returned after order creation.
+ */
 public record OrderResponse(Integer orderId,
                             String phoneNumber,
                             String orderType,
