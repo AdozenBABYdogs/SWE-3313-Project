@@ -55,6 +55,7 @@ public class MenuService {
         item.setName(request.name());
         item.setCategory(request.category().toUpperCase());
         item.setPrice(request.price().movePointRight(2).intValue());
+        // item.setPrice(request.price());
 
         return toResponse(menuItemRepository.save(item));
     }
@@ -68,6 +69,7 @@ public class MenuService {
         item.setName(request.name());
         item.setCategory(request.category().toUpperCase());
         item.setPrice(request.price().movePointRight(2).intValue());
+        // item.setPrice(request.price());
 
         return toResponse(menuItemRepository.save(item));
     }
@@ -85,7 +87,9 @@ public class MenuService {
                 item.getId(),
                 item.getName(),
                 item.getCategory(),
-                BigDecimal.valueOf(item.getPrice(), 2));
+                BigDecimal.valueOf(item.getPrice(), // item.getPrice()
+                        2));
+
     }
 
     private void checkMenuItem(MenuItemRequest request){

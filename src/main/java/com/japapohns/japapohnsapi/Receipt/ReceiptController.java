@@ -8,15 +8,16 @@ import com.japapohns.japapohnsapi.payment.PaymentEntity;
 import com.japapohns.japapohnsapi.payment.PaymentService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import javax.print.PrintService;
+import javax.print.PrintServiceLookup;
 import java.awt.*;
+import java.awt.print.PrinterException;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 
 @RestController
 @RequestMapping("/api/receipts")
@@ -62,12 +63,46 @@ public class ReceiptController {
         receipt.append("------------------------------\n");
         receipt.append(order.getItems());
         receipt.append("------------------------------\n");
-        receipt.append("TOTAL: $").append(BigDecimal.valueOf(order.getTotalAmount(), 2)).append("\n");
-        receipt.append("Payment: ").append(payment.getPaymentMethod()).append("\n");
+        receipt.append("TOTAL: $").append(BigDecimal.valueOf(order.getTotalAmount(), 2)).append("\n"); // order.getTotalAmount()
+        receipt.append("Payment: ").append(payment.getPaymentMethod().split("_ORDER_")[0]);
+
+        if (payment.getPaymentMethod().trim().endsWith("_REFUNDED")){
+            receipt.append(" (REFUNDED)");
+        }
+
+        receipt.append("\n");
         receipt.append("Paid: ").append(payment.getPaymentDate().format(formatter)).append("\n");
         receipt.append("------------------------------\n");
         receipt.append("Thank you for your order!\n");
 
         return receipt.toString();
+    }
+
+    @PostMapping("/{orderId}/print")
+    public String printReceipt(@PathVariable Integer orderId) {
+
+        String receipt = getReceipt(orderId);
+
+        PrintService printer = PrintServiceLookup.lookupDefaultPrintService();
+
+        if (printer == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "No default printer found");
+        }
+
+        try {
+            ReceiptPrinter.printText(
+                    printer,
+                    Arrays.asList(receipt.split("\n"))
+            );
+
+            return "Receipt sent to printer";
+
+        } catch (PrinterException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Printing failed");
+        }
     }
 }

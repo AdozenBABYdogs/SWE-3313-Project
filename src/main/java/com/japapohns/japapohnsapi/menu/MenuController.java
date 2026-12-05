@@ -1,47 +1,59 @@
 package com.japapohns.japapohnsapi.menu;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.ResponseEntity;
+import com.japapohns.japapohnsapi.auth.AuthService;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+@RequestMapping("/api/menu")
 public class MenuController {
-    private final MenuService menuService;
 
-    public MenuController(MenuService menuService){
+    private final MenuService menuService;
+    private final AuthService authService;
+
+    public MenuController(MenuService menuService, AuthService authService) {
         this.menuService = menuService;
+        this.authService = authService;
     }
 
-    @GetMapping("/api/menu")
-    public List<MenuItemResponse> getAllMenuItems(){
+    @GetMapping
+    public List<MenuItemResponse> getAllMenuItems() {
         return menuService.getAllMenuItems();
     }
 
-    @PostMapping("/api/menu")
+    @PostMapping
     public ResponseEntity<MenuItemResponse> addMenuItem(
-            @RequestBody MenuItemRequest request) {
+            @RequestBody MenuItemRequest request,
+            @RequestHeader(value = "X-Session-Token", required = false) String token) {
+
+        authService.requireManager(token);
 
         MenuItemResponse item = menuService.addMenuItem(request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(item);
     }
 
-    @PutMapping("/api/menu/{id}")
+    @PutMapping("/{id}")
     public MenuItemResponse updateMenuItem(
             @PathVariable Long id,
-            @RequestBody MenuItemRequest request) {
+            @RequestBody MenuItemRequest request,
+            @RequestHeader(value = "X-Session-Token", required = false) String token) {
+
+        authService.requireManager(token);
 
         return menuService.updateMenuItem(id, request);
     }
 
-    @DeleteMapping("/api/menu/{id}")
-    public ResponseEntity<Void> deleteMenuItem(@PathVariable Long id) {
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteMenuItem(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-Session-Token", required = false) String token) {
+
+        authService.requireManager(token);
 
         menuService.deleteMenuItem(id);
 

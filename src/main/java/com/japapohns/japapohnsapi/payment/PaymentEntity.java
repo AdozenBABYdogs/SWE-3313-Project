@@ -24,15 +24,13 @@ public class PaymentEntity {
 
     @Column(name = "amount")
     private Integer amount;
+    // private BigDecimal amount;
 
     @Column(name = "paymentDate")
     private LocalDateTime paymentDate;
 
     @Column(name = "fk_paymentID")
     private Integer customerId;
-
-    @Column(name = "fk_orderID")
-    private Integer orderId;
 
     public PaymentEntity() {
     }

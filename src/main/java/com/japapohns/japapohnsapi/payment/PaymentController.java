@@ -1,5 +1,7 @@
 package com.japapohns.japapohnsapi.payment;
 
+import com.japapohns.japapohnsapi.auth.AuthService;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -7,10 +9,15 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/payments")
 public class PaymentController {
-    private final PaymentService paymentService;
 
-    public PaymentController(PaymentService paymentService) {
+    private final PaymentService paymentService;
+    private final AuthService authService;
+
+    public PaymentController(PaymentService paymentService,
+                             AuthService authService) {
+
         this.paymentService = paymentService;
+        this.authService = authService;
     }
 
     public record PaymentRequest(
@@ -35,11 +42,24 @@ public class PaymentController {
 
     @GetMapping("/{id}")
     public PaymentEntity getPayment(@PathVariable Integer id) {
+
         return paymentService.getPayment(id);
     }
 
     @GetMapping("/order/{orderId}")
-    public PaymentEntity getPaymentForOrder(@PathVariable Integer orderId) {
+    public PaymentEntity getPaymentForOrder(
+            @PathVariable Integer orderId) {
+
         return paymentService.getPaymentForOrder(orderId);
+    }
+
+    @PostMapping("/order/{orderId}/refund")
+    public PaymentEntity refundPayment(
+            @PathVariable Integer orderId,
+            @RequestHeader(value = "X-Session-Token", required = false) String token) {
+
+        authService.requireManager(token);
+
+        return paymentService.refundPayment(orderId);
     }
 }

@@ -114,6 +114,7 @@ public class OrderService {
         order.setOrderType(request.orderType().toUpperCase());
         order.setStatus("PLACED");
         order.setTotalAmount(total.movePointRight(2).intValue());
+        // order.setTotalAmount(total);
 
         StringBuilder itemNames = new StringBuilder();
         for (OrderItemRequest item : request.items()){
@@ -178,6 +179,7 @@ public class OrderService {
 
             BigDecimal itemPrice = calculateTotal(singleItemOrder);
             orderItem.setItemPrice(itemPrice.movePointRight(2).intValue());
+            // order.setTotalAmount(total);
             orderItemRepository.save(orderItem);
         }
 

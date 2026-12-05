@@ -1,15 +1,10 @@
 package com.japapohns.japapohnsapi.order;
 
+import com.japapohns.japapohnsapi.auth.AuthService;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -20,15 +15,16 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
-    private final OrderRepository orderRepository;
+    private final AuthService authService;
 
-    public OrderController(OrderService orderService, OrderRepository orderRepository){
+    public OrderController(OrderService orderService, AuthService authService) {
         this.orderService = orderService;
-        this.orderRepository = orderRepository;
+        this.authService = authService;
     }
 
     @PostMapping
-    public ResponseEntity<OrderResponse> createOrder(@RequestBody CreateOrderRequest request){
+    public ResponseEntity<OrderResponse> createOrder(
+            @RequestBody CreateOrderRequest request) {
 
         OrderEntity savedOrder = orderService.saveOrder(request);
 
@@ -37,7 +33,9 @@ public class OrderController {
                 request.phoneNumber(),
                 request.orderType(),
                 request.items(),
-                BigDecimal.valueOf(savedOrder.getTotalAmount(), 2));
+                BigDecimal.valueOf(savedOrder.getTotalAmount(), 2)
+                // savedOrder.getTotalAmount()
+        );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -49,28 +47,30 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getOrder(id));
     }
 
-    @PatchMapping("/{id}/status")
-    public ResponseEntity<OrderEntity> updateOrderStatus(
-            @PathVariable Integer id,
-            @RequestParam String status) {
+    @GetMapping("/customer/{customerId}")
+    public List<OrderEntity> getCustomerOrders(
+            @PathVariable Integer customerId) {
 
-        return ResponseEntity.ok(
-                orderService.updateOrderStatus(id, status)
-        );
+        return orderService.getCustomerOrders(customerId);
     }
 
     @GetMapping
-    public List<OrderEntity> getAllOrders(@RequestParam(required = false) String status){
+    public List<OrderEntity> getAllOrders(
+            @RequestParam(required = false) String status,
+            @RequestHeader(value = "X-Session-Token", required = false) String token) {
+
+        authService.requireEmployee(token);
+
         List<OrderEntity> orders = orderService.getAllOrders();
 
-        if (status == null || status.isBlank()){
+        if (status == null || status.isBlank()) {
             return orders;
         }
 
         List<OrderEntity> filteredOrders = new ArrayList<>();
 
         for (OrderEntity order : orders) {
-            if (order.getStatus().equalsIgnoreCase(status)){
+            if (order.getStatus().equalsIgnoreCase(status)) {
                 filteredOrders.add(order);
             }
         }
@@ -78,8 +78,16 @@ public class OrderController {
         return filteredOrders;
     }
 
-    @GetMapping("/customer/{customerId}")
-    public List<OrderEntity> getCustomerOrders(@PathVariable Integer customerId){
-        return orderService.getCustomerOrders(customerId);
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<OrderEntity> updateOrderStatus(
+            @PathVariable Integer id,
+            @RequestParam String status,
+            @RequestHeader(value = "X-Session-Token", required = false) String token) {
+
+        authService.requireEmployee(token);
+
+        return ResponseEntity.ok(
+                orderService.updateOrderStatus(id, status)
+        );
     }
 }

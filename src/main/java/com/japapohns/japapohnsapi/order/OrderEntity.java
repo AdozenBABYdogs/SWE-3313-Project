@@ -16,6 +16,7 @@ public class OrderEntity {
 
     @Column(name = "totalAmount")
     private Integer totalAmount;
+    // private BigDecimal totalAmount;
 
     @Column(name = "status")
     private String status;

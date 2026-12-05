@@ -18,6 +18,7 @@ public class MenuItemEntity {
     private String name;
     private String category;
     private Integer price;
+    // private BigDecimal price;
 
     public MenuItemEntity(){}
 }

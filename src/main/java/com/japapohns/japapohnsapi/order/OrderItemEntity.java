@@ -21,6 +21,7 @@ public class OrderItemEntity {
 
     @Column(name = "itemPrice")
     private Integer itemPrice;
+    // private BigDecimal itemPrice;
 
     @Column(name = "toppings")
     private String toppings;

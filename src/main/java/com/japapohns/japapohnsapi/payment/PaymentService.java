@@ -2,6 +2,7 @@ package com.japapohns.japapohnsapi.payment;
 
 import com.japapohns.japapohnsapi.order.OrderEntity;
 import com.japapohns.japapohnsapi.order.OrderRepository;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -10,67 +11,114 @@ import java.time.LocalDateTime;
 
 @Service
 public class PaymentService {
+
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
 
-    public PaymentService(PaymentRepository paymentRepository, OrderRepository orderRepository){
+    public PaymentService(PaymentRepository paymentRepository,
+                          OrderRepository orderRepository) {
+
         this.paymentRepository = paymentRepository;
         this.orderRepository = orderRepository;
     }
 
-    public PaymentEntity processPayment(Integer orderId, String paymentMethod, boolean approved){
+    public PaymentEntity processPayment(
+            Integer orderId,
+            String paymentMethod,
+            boolean approved) {
+
         OrderEntity order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Order not found"));
 
         if ("CANCELLED".equals(order.getStatus())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Order cancelled");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Order is cancelled");
         }
 
         if (paymentMethod == null ||
                 (!paymentMethod.equalsIgnoreCase("CARD") &&
-                !paymentMethod.equalsIgnoreCase("CASH"))) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid payment method");
+                        !paymentMethod.equalsIgnoreCase("CASH"))) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Invalid payment method");
         }
 
-        int nextID = 1;
+        int nextId = 1;
 
         for (PaymentEntity payment : paymentRepository.findAll()) {
-            if (orderId.equals(payment.getOrderId())) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Order already paid");
+
+            String method = payment.getPaymentMethod();
+
+            if (method != null &&
+                    (method.trim().endsWith("_ORDER_" + orderId) ||
+                            method.trim().endsWith("_ORDER_" + orderId + "_REFUNDED"))) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT, "Order already paid");
             }
 
-            if (payment.getId() >= nextID) {
-                nextID = payment.getId() + 1;
+            if (payment.getId() >= nextId) {
+                nextId = payment.getId() + 1;
             }
         }
 
         if (!approved) {
-            throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED, "Payment declined");
+            throw new ResponseStatusException(
+                    HttpStatus.PAYMENT_REQUIRED, "Payment declined");
         }
 
         PaymentEntity payment = new PaymentEntity();
-        payment.setId(nextID);
-        payment.setOrderId(orderId);
+
+        payment.setId(nextId);
         payment.setCustomerId(order.getCustomerId());
-        payment.setPaymentMethod(paymentMethod.toUpperCase());
+        payment.setPaymentMethod(
+                paymentMethod.toUpperCase() + "_ORDER_" + orderId
+        );
         payment.setAmount(order.getTotalAmount());
         payment.setPaymentDate(LocalDateTime.now());
 
         return paymentRepository.save(payment);
     }
 
-    public PaymentEntity getPayment(Integer id){
+    public PaymentEntity getPayment(Integer id) {
+
         return paymentRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Payment not found"));
     }
 
-    public PaymentEntity getPaymentForOrder(Integer orderId){
-        for (PaymentEntity payment : paymentRepository.findAll()){
-            if (orderId.equals(payment.getOrderId())){
+    public PaymentEntity getPaymentForOrder(Integer orderId) {
+
+        for (PaymentEntity payment : paymentRepository.findAll()) {
+
+            String method = payment.getPaymentMethod();
+
+            if (method != null &&
+                    (method.trim().endsWith("_ORDER_" + orderId) ||
+                            method.trim().endsWith("_ORDER_" + orderId + "_REFUNDED"))) {
+
                 return payment;
             }
         }
 
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found");
+        throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Payment not found");
+    }
+
+    public PaymentEntity refundPayment(Integer orderId) {
+
+        PaymentEntity payment = getPaymentForOrder(orderId);
+
+        String method = payment.getPaymentMethod().trim();
+
+        if (method.endsWith("_REFUNDED")) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Payment already refunded");
+        }
+
+        payment.setPaymentMethod(method + "_REFUNDED");
+
+        return paymentRepository.save(payment);
     }
 }
