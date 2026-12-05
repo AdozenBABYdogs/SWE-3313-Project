@@ -13,7 +13,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 @Entity
 @Table(name = "ORDERITEM")
 public class OrderItemEntity {
-    @Id @Column(name = "orderItemId")
+    @Id @Column(name = "orderItemID")
     private Integer id;
 
     @Column(name = "crustType")
@@ -38,6 +38,6 @@ public class OrderItemEntity {
     private Integer orderId;
 
     public OrderItemEntity() {
-        
+
     }
 }

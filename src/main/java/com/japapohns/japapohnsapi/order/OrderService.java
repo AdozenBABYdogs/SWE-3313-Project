@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 
 @Service
 public class OrderService {
@@ -125,11 +126,14 @@ public class OrderService {
 
         for (OrderItemRequest item : request.items()) {
             OrderItemEntity orderItem = new OrderItemEntity();
-            orderItem.setId(orderId);
+            orderItem.setId(itemId);
+            orderItem.setOrderId(orderId);
             orderItem.setQuantity(item.quantity());
             orderItem.setSize(item.size());
             orderItem.setCrustType(item.crustType());
             orderItem.setSauceType(item.sauceType());
+
+            itemId++;
 
             if (item.toppings() != null) {
                 orderItem.setToppings(String.join(", ", item.toppings()));
@@ -161,6 +165,10 @@ public class OrderService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
 
         return new OrderDetailsResponse(order, orderItemRepository.findByOrderId(id));
+    }
+
+    public List<OrderEntity> getAllOrders(){
+        return orderRepository.findAll();
     }
 
     public OrderEntity updateOrderStatus(Integer id, String status){

@@ -1,5 +1,6 @@
 package com.japapohns.japapohnsapi.order;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -11,15 +12,19 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
 
     private final OrderService orderService;
+    private final OrderRepository orderRepository;
 
-    public OrderController(OrderService orderService){
+    public OrderController(OrderService orderService, OrderRepository orderRepository){
         this.orderService = orderService;
+        this.orderRepository = orderRepository;
     }
 
     @PostMapping
@@ -34,7 +39,7 @@ public class OrderController {
                 request.items(),
                 BigDecimal.valueOf(savedOrder.getTotalAmount(), 2));
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{id}")
@@ -52,5 +57,24 @@ public class OrderController {
         return ResponseEntity.ok(
                 orderService.updateOrderStatus(id, status)
         );
+    }
+
+    @GetMapping
+    public List<OrderEntity> getAllOrders(@RequestParam(required = false) String status){
+        List<OrderEntity> orders = orderService.getAllOrders();
+
+        if (status == null || status.isBlank()){
+            return orders;
+        }
+
+        List<OrderEntity> filteredOrders = new ArrayList<>();
+
+        for (OrderEntity order : orders) {
+            if (order.getStatus().equalsIgnoreCase(status)){
+                filteredOrders.add(order);
+            }
+        }
+
+        return filteredOrders;
     }
 }
