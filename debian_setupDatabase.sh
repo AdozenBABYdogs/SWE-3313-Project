@@ -26,6 +26,10 @@ if [ $sqlInstalled > 2 ]; then
     if [ $confirm = "y" ] || [ $confirm = "Y" ];
     then
         cat databaseSetup.sql | sudo mysql #very sophisticated database password I know
+        sudo echo "bind-address = 0.0.0.0" >> /etc/mysql/mysql.conf.d/mysql.cnf
+        sudo ufw allow from any to any port 3306 proto tcp
+        sudo systemctl restart mysql.service
+
     fi
     echo "SQL Server Setup Finished"
 else

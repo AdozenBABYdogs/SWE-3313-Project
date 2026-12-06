@@ -8,3 +8,6 @@ CREATE TABLE ORDERITEM ( orderItemID int PRIMARY KEY ,crustType char(255) ,itemP
 CREATE TABLE MENUITEMS (itemID int PRIMARY KEY ,name char(255) ,category char(255) ,price DECIMAL(10,2) ,fk_menuID int ,CONSTRAINT fk_menuID FOREIGN KEY (fk_menuID) REFERENCES FOODORDER (orderID));
 CREATE TABLE PAYMENT (paymentId int PRIMARY KEY ,paymentMethod char(255) ,amount DECIMAL(10,2) ,paymentDate DATETIME(0) ,fk_paymentID int ,CONSTRAINT fk_paymentID FOREIGN KEY (fk_paymentID) REFERENCES CUSTOMER (customerID));
 
+CREATE USER 'springuser'@'%' IDENTIFIED BY 'YGL0P'
+GRANT ALL PRIVILEGES ON pizzaDB.* TO 'springuser'@'%'
+FLUSH PRIVILEGES
